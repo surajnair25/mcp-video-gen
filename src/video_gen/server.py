@@ -22,6 +22,7 @@ from .providers.minimax import MiniMaxProvider
 from .providers.dashscope import DashScopeProvider
 from .providers.siliconflow import SiliconFlowProvider
 from .providers.vidu import ViduProvider
+from .providers.cogvideox import CogVideoXProvider
 try:
     from .providers.veo import VeoProvider
 except ImportError:
@@ -75,6 +76,10 @@ def _init_providers() -> None:
     vidu_key = os.getenv("VIDU_API_KEY", "")
     if vidu_key:
         register_provider(ViduProvider(vidu_key))
+
+    cogvideox_key = os.getenv("COGVIDEOX_API_KEY", "") or os.getenv("ZHIPU_API_KEY", "")
+    if cogvideox_key:
+        register_provider(CogVideoXProvider(cogvideox_key))
 
     # Veo (Google Vertex AI) — API key or ADC auth
     gcp_project = os.getenv("GCP_PROJECT_ID", "")
@@ -164,7 +169,7 @@ def _default_provider_name() -> str | None:
     preferred = os.getenv("DEFAULT_VIDEO_PROVIDER", "")
     if preferred in providers:
         return preferred
-    for name in ("ark", "dashscope", "kling", "siliconflow", "vidu", "minimax", "veo"):
+    for name in ("ark", "dashscope", "kling", "siliconflow", "vidu", "minimax", "veo", "cogvideox"):
         if name in providers:
             return name
     return None
